@@ -1,0 +1,111 @@
+# class FetchAllVeterinaryBookingsAPIView(APIView):
+#     permission_classes = [AllowAny]
+
+#     def post(self, request, *args, **kwargs):
+#         mainUserId = request.query_params.get('userId')
+#         page_size = int(request.data.get('page_size', -1))
+#         page = int(request.data.get('page', 1))
+
+#         if not mainUserId:
+#             return Response({'error': 'User ID is required in query parameters.'}, status=status.HTTP_400_BAD_REQUEST)
+
+#         try:
+#             user = MainUser.objects.get(id=mainUserId)
+#         except MainUser.DoesNotExist:
+#             return Response({'error': 'User ID not found in MainUser table.'}, status=status.HTTP_404_NOT_FOUND)
+
+#         # Applying filters
+#         filters = Q()
+#         if mainUserId:
+#             filters &= Q(user_id=mainUserId)
+
+#         # Retrieve all bookings
+#         bookings = VeterinaryBooking.objects.filter(user=user).order_by('-createdAt')
+#         serializer = VeterinaryBookingSerializer(bookings, many=True, context={'user': user})
+#         response_data = serializer.data
+
+#         def attach_bookings_data(bookings_data):
+#             for booking in bookings_data:
+#                 booking_id = booking.get('id')
+#                 customer_id = booking.get('customer')
+#                 pet_id = booking.get('pet')
+#                 veterinarian_id = booking.get('veterinarian')
+#                 category_id = booking.get('vetCategory')  # Assume this is not a list
+#                 service_id = booking.get('vetServiceFacility')  # Assume this is not a list
+
+#                 # Retrieve and serialize related data
+#                 if customer_id:
+#                     try:
+#                         customer = Customer.objects.get(pk=customer_id, user=user)
+#                         customer_serializer = CustomerSerializer(customer, context={'user': user})
+#                         booking['customerDetail'] = customer_serializer.data
+#                     except Customer.DoesNotExist:
+#                         booking['customerDetail'] = 'Customer not found'
+
+#                 if pet_id:
+#                     try:
+#                         pet = Pet.objects.get(pk=pet_id, user=user)
+#                         pet_serializer = PetSerializer(pet, context={'user': user})
+#                         booking['petDetail'] = pet_serializer.data
+#                         booking['pets'] = pet_serializer.data
+#                     except Pet.DoesNotExist:
+#                         booking['petDetail'] = 'Pet not found'
+#                         booking['pets'] = None
+
+#                 if veterinarian_id:
+#                     try:
+#                         veterinarian = Veterinarian.objects.get(pk=veterinarian_id, user=user)
+#                         veterinarian_serializer = VeterinarianListSerializer(veterinarian, context={'user': user})
+#                         booking['serviceProvider_detail'] = veterinarian_serializer.data
+#                     except Veterinarian.DoesNotExist:
+#                         booking['serviceProvider_detail'] = 'Veterinarian not found'
+
+#                 # Handle category (assuming it's a single category)
+#                 if category_id:
+#                     try:
+#                         category = VetCategories.objects.get(pk=category_id, user=user)
+#                         category_serializer = VetCategorySerializer(category, context={'user': user})
+#                         booking['veterinaryCategoryDetail'] = category_serializer.data
+#                     except AllCategories.DoesNotExist:
+#                         booking['veterinaryCategoryDetail'] = 'Category not found'
+
+#                 # Handle service (assuming it's a single service)
+#                 if service_id:
+#                     try:
+#                         service = NewVetServiceList.objects.get(pk=service_id, user=user)
+#                         service_serializer = NewVetServiceListSerializer(service, context={'user': user})
+#                         booking['veterinaryServiceDetail'] = service_serializer.data
+#                     except NewVetServiceList.DoesNotExist:
+#                         booking['veterinaryServiceDetail'] = 'Service not found'
+
+#                 if booking_id:
+#                     booking['veterinaryBookingId'] = booking_id
+
+#         if page_size == -1:
+#             attach_bookings_data(response_data)
+#             # Enhance each booking with detailed information
+
+#             return Response({
+#                 'bookings': response_data,
+#                 'total_count': bookings.count(),
+#                 'page': 1,
+#                 'pages': 1
+#             })
+#         paginator = Paginator(bookings, page_size)
+#         total_count = paginator.count
+#         try:
+#             paginated_bookings = paginator.page(page)
+#         except PageNotAnInteger:
+#             paginated_bookings = paginator.page(1)
+#         except EmptyPage:
+#             paginated_bookings = paginator.page(paginator.num_pages)
+
+#         paginated_bookings_serializer = VeterinaryBookingSerializer(paginated_bookings, many=True, context={'user': user})
+#         paginated_bookings_data = paginated_bookings_serializer.data
+#         attach_bookings_data(paginated_bookings_data)
+
+#         return Response({
+#             'bookings': paginated_bookings_data,
+#             'total_count': total_count,
+#             'page': page,
+#             'pages': paginator.num_pages}, status=status.HTTP_200_OK)

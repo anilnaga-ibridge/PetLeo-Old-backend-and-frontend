@@ -1,0 +1,12 @@
+.event-tooltip {
+    position: absolute;
+    background: white;
+    /* color: rgb(var(--v-theme-primary)); */
+    /* color: rgb(var(--v-theme-warning)) !important; */
+    padding: 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    z-index: 9999;
+    max-width: 250px;
+  }
+  

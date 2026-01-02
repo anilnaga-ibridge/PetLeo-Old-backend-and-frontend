@@ -1,0 +1,8 @@
+commands to populate some of the required database tables:
+<python manage.py populate_booking_config>
+<python manage.py populate_business_hours>
+<python manage.py populate_grooming_hours>
+<python manage.py populate_training_hours>
+<python manage.py populate_services>
+<python manage.py delete_expired_otps>
+<python manage.py populate_grooming_choices>

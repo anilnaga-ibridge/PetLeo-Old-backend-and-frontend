@@ -1,0 +1,11 @@
+# JSON files containing private keys
+*.private.json
+*secrets*.json
+*key*.json
+conf/firebase_credentials.json
+
+# Project zip folders or archives
+*.zip
+*.tar.gz
+*.rar
+*.7z
